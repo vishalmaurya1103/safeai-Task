@@ -1,0 +1,148 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens live on :root, not on a wrapper class.
+ * The previous stylesheet scoped them to `.viz-root` while <body> consumed
+ * them, so `color: var(--text-primary)` resolved to nothing and every element
+ * that inherited its colour fell back to black — invisible in dark mode.
+ */
+:root {
+  color-scheme: light;
+
+  --paper: #f5f6f7;
+  --panel: #ffffff;
+  --panel-sunk: #f0f2f4;
+  --ink: #101418;
+  --ink-muted: #646c78;
+  --ink-faint: #5f6672;
+  --rule: #e2e6ea;
+  --rule-strong: #cfd5dc;
+
+  --accent: #2d3da8;
+  --accent-ink: #1d2a7d;
+  --accent-wash: #eceefb;
+
+  --ok: #17774b;
+  --ok-wash: #e6f3ec;
+  --warn: #9a5b06;
+  --warn-wash: #fbf0dd;
+  --crit: #b3261e;
+  --crit-wash: #fbeae8;
+
+  --plot: #2a3038;
+  --plot-wash: #e8eaed;
+  --grid: #edf0f2;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --paper: #0e1013;
+  --panel: #16191d;
+  --panel-sunk: #1d2126;
+  --ink: #e9ecef;
+  --ink-muted: #a8b1bd;
+  --ink-faint: #949db0;
+  --rule: #262b31;
+  --rule-strong: #353c44;
+
+  --accent: #8d9bff;
+  --accent-ink: #aeb8ff;
+  --accent-wash: #1c2140;
+
+  --ok: #4cc08a;
+  --ok-wash: #11261d;
+  --warn: #e0a046;
+  --warn-wash: #2b2113;
+  --crit: #f0756a;
+  --crit-wash: #2d1715;
+
+  --plot: #c2c9d2;
+  --plot-wash: #22272d;
+  --grid: #21262c;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-sunk: var(--panel-sunk);
+  --color-ink: var(--ink);
+  --color-muted: var(--ink-muted);
+  --color-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-wash: var(--accent-wash);
+
+  --color-ok: var(--ok);
+  --color-ok-wash: var(--ok-wash);
+  --color-warn: var(--warn);
+  --color-warn-wash: var(--warn-wash);
+  --color-crit: var(--crit);
+  --color-crit-wash: var(--crit-wash);
+
+  --color-plot: var(--plot);
+  --color-plot-wash: var(--plot-wash);
+  --color-grid: var(--grid);
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
+
+  --radius-panel: 10px;
+}
+
+@layer base {
+  * {
+    border-color: var(--rule);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+@layer utilities {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
+  }
+
+  /* Hairline that survives fractional device pixels better than a 1px border. */
+  .rule-t {
+    box-shadow: inset 0 1px 0 var(--rule);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

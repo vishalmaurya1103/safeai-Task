@@ -1,0 +1,42 @@
+import { NextResponse } from 'next/server';
+
+/**
+ * Content-Security-Policy, with a per-request nonce.
+ *
+ * A nonce rather than a hash because Next streams the page's data to the
+ * browser in inline <script> tags it writes itself; it stamps them with the
+ * nonce from this header, which is what lets `script-src` stay free of
+ * 'unsafe-inline'. The other headers are fixed and set in next.config.mjs.
+ *
+ * `style-src` does allow inline: Tailwind ships a stylesheet, but Framer Motion
+ * animates through inline style attributes, so the alternative is no animation.
+ * An injected style cannot execute, which is why this is the one left open.
+ */
+export function middleware(request) {
+  const nonce = crypto.randomUUID().replaceAll('-', '');
+
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    "connect-src 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "object-src 'none'",
+  ].join('; ');
+
+  const headers = new Headers(request.headers);
+  headers.set('x-nonce', nonce);
+
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set('content-security-policy', csp);
+  return response;
+}
+
+export const config = {
+  // Static assets are served with their own content type and need no policy.
+  matcher: [{ source: '/((?!_next/static|_next/image|favicon.ico).*)' }],
+};
