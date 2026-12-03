@@ -11,8 +11,11 @@ import { NextResponse } from 'next/server';
  * `style-src` does allow inline: Tailwind ships a stylesheet, but Framer Motion
  * animates through inline style attributes, so the alternative is no animation.
  * An injected style cannot execute, which is why this is the one left open.
+ *
+ * Named `proxy` rather than `middleware`: Next.js renamed the convention, and
+ * the old filename now builds with a deprecation warning.
  */
-export function middleware(request) {
+export function proxy(request) {
   const nonce = crypto.randomUUID().replaceAll('-', '');
 
   const csp = [

@@ -3,10 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens live on :root, not on a wrapper class.
- * The previous stylesheet scoped them to `.viz-root` while <body> consumed
- * them, so `color: var(--text-primary)` resolved to nothing and every element
- * that inherited its colour fell back to black — invisible in dark mode.
+ * Design tokens live on :root, so <body> and everything under it resolve them,
+ * and the `.dark` class below swaps the whole set. Every text colour here meets
+ * WCAG AA against both the panel and the sunk surface it can sit on.
  */
 :root {
   color-scheme: light;
@@ -16,7 +15,7 @@
   --panel-sunk: #f0f2f4;
   --ink: #101418;
   --ink-muted: #646c78;
-  --ink-faint: #5f6672;
+  --ink-faint: #696f7c;
   --rule: #e2e6ea;
   --rule-strong: #cfd5dc;
 
@@ -87,12 +86,9 @@
 
   --color-plot: var(--plot);
   --color-plot-wash: var(--plot-wash);
-  --color-grid: var(--grid);
 
   --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
-
-  --radius-panel: 10px;
 }
 
 @layer base {
@@ -129,11 +125,6 @@
   .tnum {
     font-variant-numeric: tabular-nums;
     font-feature-settings: 'tnum' 1;
-  }
-
-  /* Hairline that survives fractional device pixels better than a 1px border. */
-  .rule-t {
-    box-shadow: inset 0 1px 0 var(--rule);
   }
 }
 

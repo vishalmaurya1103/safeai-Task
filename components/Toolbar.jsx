@@ -69,9 +69,10 @@ function DateField({ id, label, value, min, max, onChange }) {
       <input
         id={id}
         type="date"
-        value={value}
-        min={min}
-        max={max}
+        // Empty string, not null: React warns on a controlled input with no value.
+        value={value ?? ''}
+        min={min ?? undefined}
+        max={max ?? undefined}
         onChange={(event) => event.target.value && onChange(event.target.value)}
         className="h-8 rounded-md border border-rule bg-panel px-2 font-mono text-[12px] text-ink tnum transition-colors hover:border-rule-strong"
       />

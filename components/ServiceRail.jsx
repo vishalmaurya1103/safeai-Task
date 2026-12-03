@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useMemo } from 'react';
+import { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search } from 'lucide-react';
 import Sparkline from './Sparkline';
@@ -19,12 +19,13 @@ const DOT = {
  * the morning's flags already attached, which is the thing being chosen between.
  */
 export default function ServiceRail({ roster, selected, onSelect, search, onSearch }) {
-  const inputId = useId();
   const still = useReducedMotion();
 
   const visible = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return needle ? roster.filter((entry) => entry.service.includes(needle)) : roster;
+    return needle
+      ? roster.filter((entry) => entry.service.toLowerCase().includes(needle))
+      : roster;
   }, [roster, search]);
 
   const total = roster.reduce((sum, entry) => sum + entry.requests, 0);
@@ -34,7 +35,6 @@ export default function ServiceRail({ roster, selected, onSelect, search, onSear
       <div className="relative">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-faint" />
         <input
-          id={inputId}
           type="search"
           value={search}
           onChange={(event) => onSearch(event.target.value)}

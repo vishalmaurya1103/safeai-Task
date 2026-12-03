@@ -14,6 +14,7 @@ const COLUMNS = [
 
 export default function Breakdown({ breakdown, windowDays, selected, onSelect }) {
   const busiest = breakdown.reduce((most, row) => Math.max(most, row.requests), 0);
+  const toggle = (service) => onSelect(selected === service ? null : service);
 
   return (
     <Panel>
@@ -48,14 +49,25 @@ export default function Breakdown({ breakdown, windowDays, selected, onSelect })
             {breakdown.map((row) => (
               <tr
                 key={row.service}
-                onClick={() => onSelect(selected === row.service ? null : row.service)}
+                // Pointer convenience only. The button in the row header is what
+                // makes the same action reachable from the keyboard; a `role` on
+                // the row itself would cost the table its semantics.
+                onClick={() => toggle(row.service)}
                 className={cn(
                   'cursor-pointer border-b border-rule last:border-b-0 transition-colors',
                   selected === row.service ? 'bg-sunk' : 'hover:bg-sunk/60',
                 )}
               >
                 <th scope="row" className="px-4 py-2 text-left font-normal">
-                  <span className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={selected === row.service}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      toggle(row.service);
+                    }}
+                    className="flex items-center gap-2 text-left"
+                  >
                     <span className="relative h-4 w-1 overflow-hidden rounded-sm bg-plot-wash">
                       <span
                         className="absolute bottom-0 left-0 w-full bg-plot/45"
@@ -63,7 +75,7 @@ export default function Breakdown({ breakdown, windowDays, selected, onSelect })
                       />
                     </span>
                     <span className="font-mono text-[13px] text-ink">{row.service}</span>
-                  </span>
+                  </button>
                 </th>
 
                 <td className="px-2 py-2 font-mono text-[12px] tnum">

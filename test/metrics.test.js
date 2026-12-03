@@ -50,10 +50,22 @@ test('a null cost is left out of the total and counted', () => {
 test('aggregates over no rows report nothing rather than zero', () => {
   const totals = aggregate([]);
 
-  assert.equal(totals.requests, 0);
+  assert.equal(totals.requests, null);
   assert.equal(totals.errorRate, null);
   assert.equal(totals.p95, null);
   assert.equal(totals.cost, null);
+});
+
+test('a window with nothing recorded in it is not a collapse in traffic', () => {
+  const rows = days(10).map((date) => row(date, 'auth-api'));
+  const metrics = buildMetrics(rows, { service: null, from: '2026-10-11', to: '2026-10-13' });
+  const requests = metrics.kpis.find((kpi) => kpi.key === 'requests');
+
+  // The period before this one does have traffic, so a zero here would read as
+  // "-100%" — an outage the data never reported.
+  assert.equal(requests.value, null);
+  assert.equal(requests.delta, null);
+  assert.deepEqual(metrics.series, []);
 });
 
 test('filters narrow by service and by date range', () => {

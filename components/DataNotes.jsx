@@ -5,7 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Panel, PanelHeader } from './ui/panel';
 import { Button } from './ui/button';
-import { issueLabel, severityWeight } from '@/lib/format';
+import { issueLabel } from '@/lib/format';
+import { severityRank } from '@/lib/severity';
 import { cn } from '@/lib/utils';
 
 const EDGE = {
@@ -19,7 +20,7 @@ export default function DataNotes({ quality }) {
   const still = useReducedMotion();
 
   const issues = [...quality.issues].sort(
-    (a, b) => severityWeight(b.severity) - severityWeight(a.severity),
+    (a, b) => severityRank(b.severity) - severityRank(a.severity),
   );
   const serious = issues.filter((issue) => issue.severity !== 'info');
 

@@ -54,8 +54,9 @@ lib/scale.js       axis ticks and line geometry
 lib/format.js      number and date formatting
 lib/dataset.js     reads and cleans the file once per server process
 lib/ratelimit.js   per-client request budget, with its own limits written down
+lib/severity.js    the one ranking of critical / warning / info, shared by both
 
-middleware.js      per-request CSP nonce
+proxy.js           per-request CSP nonce
 app/page.js        server component: renders the first view with data in it
 app/api/meta       service names, date range, data-quality report
 app/api/metrics    headline figures, daily series, breakdown, insights, roster
@@ -63,9 +64,9 @@ app/api/metrics    headline figures, daily series, breakdown, insights, roster
 components/        Dashboard and the panels; components/ui holds the primitives
 ```
 
-`clean.js` and `metrics.js` are pure functions over plain arrays, which is what makes them worth
-testing — and the reason porting the page to Next.js, and then restyling it completely, cost them
-nothing: neither change touched a line of either file.
+`clean.js` and `metrics.js` are pure functions over plain arrays that know nothing about Next or
+React. That is what makes them worth testing, and it means the page can be restyled, or moved to
+another framework, without touching a line of either.
 
 The file is read and cleaned once per server process, not per request — `dataset.js` caches the
 promise rather than the result, so two requests arriving together share a single read instead of
@@ -82,10 +83,8 @@ and focus behaviour, Framer Motion for state changes, `lucide-react` for icons. 
 text and IBM Plex Mono for every figure, so eight services by five columns line up on the decimal.
 
 Design tokens are defined on `:root` and swapped by a `.dark` class, with the choice applied before
-first paint so the theme does not flash. This is worth one sentence because the previous stylesheet
-scoped its tokens to a wrapper class that `<body>` sat outside of: `color: var(--text-primary)`
-resolved to nothing, fell back to black, and every element that inherited its colour became black
-text on a dark panel.
+first paint so the theme does not flash. Every text colour meets WCAG AA against both surfaces it
+can sit on — the panel and the sunk row behind a selected one.
 
 Motion is used where it answers something you did — the window pill slides, the roster's selection
 marker travels, figures cross-fade to their new value, the chart redraws when you change metric —
@@ -123,7 +122,7 @@ count lives in the process, so several instances each keep their own, and `x-for
 caller-controlled unless something trusted sets it. It stops one loop, not a flood. A real limit
 belongs at the edge.
 
-**Headers.** `Content-Security-Policy` is set per request in `middleware.js` with a nonce, which is
+**Headers.** `Content-Security-Policy` is set per request in `proxy.js` with a nonce, which is
 what lets `script-src` avoid `'unsafe-inline'` even though Next streams the page's data through
 inline script tags. `style-src` does allow inline, because Framer Motion animates through style
 attributes; an injected style cannot execute, which is why that is the one left open. Alongside it:
@@ -137,8 +136,9 @@ the repository. No CSRF defence, because nothing accepts a write — the routes 
 return `405` to everything else.
 
 **Accessibility** is checked rather than assumed: every control has an accessible name, the table
-uses scoped headers, headings run in order, and text meets WCAG AA contrast in both themes. Motion
-is removed entirely under `prefers-reduced-motion`.
+uses scoped headers and its rows are selected through a real button rather than a click handler on
+the `<tr>`, headings run in order, and text meets WCAG AA contrast in both themes. Motion is
+removed entirely under `prefers-reduced-motion`.
 
 ## The data had five problems
 
@@ -205,15 +205,16 @@ gaps silently is worse than one that admits them.
 
 ## Tests
 
-50 tests over `lib/clean.js`, `lib/metrics.js`, `lib/query.js` and `lib/ratelimit.js` — the data
-handling, the request validation and the limiter, which is where the decisions are.
+54 tests over `lib/clean.js`, `lib/metrics.js`, `lib/query.js`, `lib/ratelimit.js` and
+`lib/format.js` — the data handling, the request validation, the limiter and the formatting, which
+is where the decisions are.
 
 They cover each rough edge above, including that the mislabelled record is *not* merged; the
 aggregation rules (nulls skipped rather than zeroed, latency weighting, period comparison, no trend
 claims from a short window); the opening window and that it always leaves something to compare
 against; the roster, including that a missing day stays a hole rather than becoming a zero; and
-every way a request can be
-refused, including the limiter's window rolling over and its table of clients staying bounded.
+every way a request can be refused, including the limiter's window rolling over and
+its table of clients staying bounded.
 
 Run `npm test`.
 

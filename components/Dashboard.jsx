@@ -14,7 +14,7 @@ import DataNotes from './DataNotes';
 import { longDate } from '@/lib/format';
 import { spanInDays } from '@/lib/dates';
 
-export default function Dashboard({ meta, initialMetrics, initialWindow, services }) {
+export default function Dashboard({ meta, initialMetrics, initialWindow }) {
   const blank = { service: null, ...initialWindow };
 
   const [filters, setFilters] = useState(blank);
@@ -136,8 +136,8 @@ export default function Dashboard({ meta, initialMetrics, initialWindow, service
         </div>
 
         <footer className="mt-6 text-[12px] text-faint">
-          {services.length} services, {meta.dateRange.from} to {meta.dateRange.to}. Figures are read
-          from the file as supplied; nothing is imputed.
+          {meta.services.length} services, {meta.dateRange.from} to {meta.dateRange.to}. Figures are
+          read from the file as supplied; nothing is imputed.
         </footer>
       </main>
     </TooltipProvider>

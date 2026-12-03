@@ -10,7 +10,6 @@ const button = cva(
       variant: {
         outline: 'border border-rule bg-panel text-ink hover:bg-sunk hover:border-rule-strong',
         ghost: 'text-muted hover:bg-sunk hover:text-ink',
-        solid: 'bg-accent text-white hover:bg-accent-ink',
       },
       size: {
         sm: 'h-7 px-2.5 text-[12px]',
