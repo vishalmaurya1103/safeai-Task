@@ -1,19 +1,24 @@
 import { headers } from 'next/headers';
-import { IBM_Plex_Mono, IBM_Plex_Sans } from 'next/font/google';
+import { Archivo, JetBrains_Mono } from 'next/font/google';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import './globals.css';
 
-const sans = IBM_Plex_Sans({
+// Archivo is variable on the width axis, so the headline figures can be set
+// wide like a scoreboard while the running text stays at normal width — one
+// family doing two jobs rather than two families competing.
+const sans = Archivo({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex-sans',
+  axes: ['wdth'],
+  variable: '--font-archivo',
   display: 'swap',
 });
 
-const mono = IBM_Plex_Mono({
+// Reserved for service names and dates: those genuinely are machine strings,
+// and the fixed width is what lets eight of them line up down a column.
+const mono = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-plex-mono',
+  weight: ['400', '500'],
+  variable: '--font-jetbrains',
   display: 'swap',
 });
 
@@ -24,8 +29,8 @@ export const metadata = {
 
 export const viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f6f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#0e1013' },
+    { media: '(prefers-color-scheme: light)', color: '#eef1f6' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0d14' },
   ],
 };
 

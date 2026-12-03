@@ -11,7 +11,7 @@ export function Segmented({ value, onChange, options, idPrefix = 'seg', classNam
   return (
     <div
       role="tablist"
-      className={cn('inline-flex items-center gap-0.5 rounded-md bg-sunk p-0.5', className)}
+      className={cn('inline-flex items-center gap-0.5 rounded-xl bg-raised p-1', className)}
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -23,7 +23,7 @@ export function Segmented({ value, onChange, options, idPrefix = 'seg', classNam
             aria-selected={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative rounded-[5px] px-2.5 py-1 text-[12px] font-medium transition-colors',
+              'relative rounded-lg px-2.5 py-1 text-[12.5px] font-medium transition-colors',
               active ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >
@@ -31,7 +31,7 @@ export function Segmented({ value, onChange, options, idPrefix = 'seg', classNam
               <motion.span
                 layoutId={`${idPrefix}-active`}
                 transition={{ type: 'spring', stiffness: 420, damping: 36 }}
-                className="absolute inset-0 rounded-[5px] border border-rule bg-panel"
+                className="absolute inset-0 rounded-lg border border-line bg-surface"
               />
             ) : null}
             <span className="relative">{option.label}</span>

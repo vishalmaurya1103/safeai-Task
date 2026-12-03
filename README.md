@@ -19,26 +19,36 @@ no period behind it has no direction, and the direction is the part you can act 
 leaves fourteen more in front of it to compare against, so every headline figure arrives with a
 move attached. The window control goes to 7 or 30 days, or any range you pick.
 
-**Left: the service roster.** The service filter is a list rather than a dropdown, because the
-eight names, their traffic, their shape over the window and this morning's flags are the thing you
-are choosing between. Hiding them behind a click makes you open it eight times.
+**The top of the page answers two questions at once.**
 
-**Right, top to bottom:**
+On the left, **the verdict** — the single finding the page ranked highest, said out loud: which
+service, what moved, from what to what. An earlier version listed every finding at equal weight,
+which left the reader to do the ranking the page had already done. Secondary findings get one line
+each underneath.
 
-1. **Needs attention** — what the page worked out on its own: which service is deteriorating, and
-   separately which one is merely slow and always has been. Those are different problems and only
-   the first needs you this morning. Two findings about one service are one row, not two.
-2. **Four figures** — requests, error rate, p95 latency, spend, each against the period immediately
+On the right, **the wall** — every service against every day in the window, one cell each, shaded
+by the share of requests that failed. This is the thing an operations lead actually arrives
+wanting: not "which service?" but "where did it go wrong, and when?". A service that broke on a
+Tuesday has a Tuesday you can see. Clicking a row filters the whole page to that service, so the
+thing you scan is also the thing you choose with — which is why there is no separate dropdown.
+
+The wall's colours come from fixed thresholds, not from whatever is on screen. A scale that
+restretched itself every time you changed the filter would quietly redefine "bad" under the reader.
+The cut points are in `lib/health.js`; a day with no record is drawn hollow, never as a good day.
+
+Below that:
+
+1. **Four figures** — requests, error rate, p95 latency, spend, each against the period immediately
    before the window. A move smaller than 2% (or 0.05 points on a rate) is left uncoloured: it is
    noise, and colouring it trains you to ignore the colour. Traffic is never coloured at all — a
    quiet week is not a win and not a fault.
-3. **Daily trend** — one chart at a size where a fourteen-day shape is legible, with a metric
-   switch, rather than four charts at a quarter of the size. The line turns amber or red only when
-   that metric is one the page is warning about.
-4. **By service** — the per-service table, busiest first.
-5. **What was done with the data** — every decision the cleaner made, in full.
+2. **Day by day** — one chart at a size where a fortnight's shape is legible, with a metric switch,
+   rather than four charts at a quarter of the size. The line turns red only when that metric is
+   one the page is warning about.
+3. **The month in numbers** — the per-service table, busiest first.
+4. **What was done with the data** — every decision the cleaner made, in full.
 
-Search narrows the roster in the browser, so typing costs no round trip.
+Search narrows the wall in the browser, so typing costs no round trip.
 
 ## How it fits together
 
@@ -55,13 +65,15 @@ lib/format.js      number and date formatting
 lib/dataset.js     reads and cleans the file once per server process
 lib/ratelimit.js   per-client request budget, with its own limits written down
 lib/severity.js    the one ranking of critical / warning / info, shared by both
+lib/health.js      the fixed error-rate thresholds the wall is shaded by
 
 proxy.js           per-request CSP nonce
 app/page.js        server component: renders the first view with data in it
 app/api/meta       service names, date range, data-quality report
 app/api/metrics    headline figures, daily series, breakdown, insights, roster
 
-components/        Dashboard and the panels; components/ui holds the primitives
+components/        Dashboard and the panels; components/ui holds the primitives,
+                   components/icons.jsx the drawn icon set
 ```
 
 `clean.js` and `metrics.js` are pure functions over plain arrays that know nothing about Next or
@@ -78,17 +90,33 @@ browser.
 
 ### Interface
 
-Tailwind CSS v4 for the token system, Radix primitives for the controls that need real keyboard
-and focus behaviour, Framer Motion for state changes, `lucide-react` for icons. IBM Plex Sans for
-text and IBM Plex Mono for every figure, so eight services by five columns line up on the decimal.
+Tailwind CSS v4 for the token system, Radix for the one control that needs real focus and
+dismissal behaviour, Framer Motion for state changes. No icon library: the nine glyphs the page
+uses are drawn in `components/icons.jsx`, on one grid at one stroke weight, and none of them is
+decoration — each names a measure, a state, or a control. The latency mark is a p95 tail; the spend
+mark is a stack of daily cost.
 
-Design tokens are defined on `:root` and swapped by a `.dark` class, with the choice applied before
-first paint so the theme does not flash. Every text colour meets WCAG AA against both surfaces it
-can sit on — the panel and the sunk row behind a selected one.
+**Type.** Archivo throughout, which is variable on the width axis, so the headline figures are set
+wide like a scoreboard while running text stays at normal width — one family doing two jobs rather
+than two families competing. JetBrains Mono is reserved for service names and dates, because those
+genuinely are machine strings and the fixed width is what lets eight of them line up down a column.
 
-Motion is used where it answers something you did — the window pill slides, the roster's selection
-marker travels, figures cross-fade to their new value, the chart redraws when you change metric —
-and once on load for the attention list. `prefers-reduced-motion` turns all of it off.
+**Colour.** Dark is the first-class theme and light is the daylight version of it, both drawn from
+the same cool blue-grey rather than one inverted into the other. The accent is indigo precisely
+because it sits outside the traffic-light range: a control can never be mistaken for a health
+reading. Green, amber and red are reserved for health and never reused.
+
+The wall's ramp is one hue whose low steps give up their chroma and sit down near the surface, so a
+healthy wall reads quiet and only a genuinely raised day takes colour. The steps are evenly spaced
+in perceptual lightness (~0.11 OKLab L apart) in both themes, which is what makes the difference
+between two adjacent days readable rather than a guess. Error rate is continuous magnitude, so it
+gets a sequential ramp; the three status colours stay on findings, where they always ship with an
+icon and a label and never carry meaning on their own.
+
+**Motion.** One orchestrated moment on load — the wall fills in on a diagonal sweep, the way a
+monitor scans — and after that, motion only answers something you did: the window pill slides, the
+chart redraws when you change metric, figures cross-fade to their new value, unselected rows dim
+when you filter. `prefers-reduced-motion` turns all of it off.
 
 ### API
 
@@ -101,8 +129,8 @@ and once on load for the attention list. `prefers-reduced-motion` turns all of i
 reason. Unknown query parameters are rejected rather than ignored, so a typo in `service` cannot
 quietly return every service.
 
-The roster is deliberately computed over the date window only, ignoring the service filter — the
-rail is a roster you scan, not a reflection of what you have already selected.
+The roster behind the wall is deliberately computed over the date window only, ignoring the service
+filter — the wall is something you scan, not a reflection of what you have already selected.
 
 ## Security
 
@@ -124,7 +152,8 @@ belongs at the edge.
 
 **Headers.** `Content-Security-Policy` is set per request in `proxy.js` with a nonce, which is
 what lets `script-src` avoid `'unsafe-inline'` even though Next streams the page's data through
-inline script tags. `style-src` does allow inline, because Framer Motion animates through style
+inline script tags. `'unsafe-eval'` is added under `next dev` and only there, because React uses
+`eval` to rebuild server stack traces in the browser; the production policy does not carry it. `style-src` does allow inline, because Framer Motion animates through style
 attributes; an injected style cannot execute, which is why that is the one left open. Alongside it:
 `nosniff`, `frame-ancestors 'none'` and `X-Frame-Options: DENY`, `no-referrer`, a
 `Permissions-Policy` that asks for no device access, and HSTS for once it is behind TLS.
@@ -135,10 +164,12 @@ lead and a fixed file; anything real would need it, and would need the data to s
 the repository. No CSRF defence, because nothing accepts a write — the routes answer `GET` and
 return `405` to everything else.
 
-**Accessibility** is checked rather than assumed: every control has an accessible name, the table
-uses scoped headers and its rows are selected through a real button rather than a click handler on
-the `<tr>`, headings run in order, and text meets WCAG AA contrast in both themes. Motion is
-removed entirely under `prefers-reduced-motion`.
+**Accessibility** is checked rather than assumed: every control has an accessible name, both tables
+use scoped headers and their rows are selected through a real button rather than a click handler on
+the `<tr>`, headings run in order, and text meets WCAG AA contrast in both themes. The wall's cells
+are deliberately *not* focusable — a hundred and twelve tab stops would bury every control after
+them — so each carries its reading as text for a screen reader instead. Motion is removed entirely
+under `prefers-reduced-motion`.
 
 ## The data had five problems
 
@@ -205,9 +236,9 @@ gaps silently is worse than one that admits them.
 
 ## Tests
 
-54 tests over `lib/clean.js`, `lib/metrics.js`, `lib/query.js`, `lib/ratelimit.js` and
-`lib/format.js` — the data handling, the request validation, the limiter and the formatting, which
-is where the decisions are.
+56 tests over `lib/clean.js`, `lib/metrics.js`, `lib/query.js`, `lib/ratelimit.js`,
+`lib/format.js` and `lib/health.js` — the data handling, the request validation, the limiter, the
+formatting and the heat scale, which is where the decisions are.
 
 They cover each rough edge above, including that the mislabelled record is *not* merged; the
 aggregation rules (nulls skipped rather than zeroed, latency weighting, period comparison, no trend

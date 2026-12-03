@@ -5,8 +5,8 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { TooltipProvider } from './ui/tooltip';
 import TopBar from './TopBar';
 import Toolbar from './Toolbar';
-import ServiceRail from './ServiceRail';
-import Attention from './Attention';
+import Verdict from './Verdict';
+import StatusWall from './StatusWall';
 import Figures from './Figures';
 import TrendPanel from './TrendPanel';
 import Breakdown from './Breakdown';
@@ -19,7 +19,6 @@ export default function Dashboard({ meta, initialMetrics, initialWindow }) {
 
   const [filters, setFilters] = useState(blank);
   const [metrics, setMetrics] = useState(initialMetrics);
-  const [search, setSearch] = useState('');
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
   const first = useRef(true);
@@ -76,17 +75,21 @@ export default function Dashboard({ meta, initialMetrics, initialWindow }) {
   const dirty = service !== null || from !== blank.from || to !== blank.to;
 
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider delayDuration={150}>
       <TopBar coverage={meta.quality} />
 
-      <main className="mx-auto max-w-[1440px] px-4 pb-16 pt-5 sm:px-6">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+      <main className="mx-auto flex max-w-[1400px] flex-col gap-5 px-5 pb-20 pt-6 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[20px] font-semibold tracking-[-0.02em] text-ink">
-              {service ?? 'Service usage'}
+            <h1 className="text-[28px] font-semibold leading-none tracking-tight text-ink">
+              {service ? (
+                <span className="font-mono text-[25px] font-medium">{service}</span>
+              ) : (
+                'Good morning'
+              )}
             </h1>
-            <p className="mt-0.5 text-[13px] text-muted">
-              {longDate(from)} to {longDate(to)}, compared with the {days} days before it
+            <p className="mt-2 text-[13.5px] text-muted">
+              {longDate(from)} to {longDate(to)}, against the {days} days before it
             </p>
           </div>
 
@@ -102,42 +105,52 @@ export default function Dashboard({ meta, initialMetrics, initialWindow }) {
         {notice ? (
           <p
             role="alert"
-            className="mb-4 rounded-md border border-crit/40 bg-crit-wash px-3 py-2 text-[13px] text-crit"
+            className="rounded-xl border border-crit/40 bg-crit-wash px-4 py-2.5 text-[13px] text-crit"
           >
             {notice}
           </p>
         ) : null}
 
-        <div className="grid items-start gap-4 lg:grid-cols-[292px_minmax(0,1fr)]">
-          <ServiceRail
-            roster={metrics.roster}
-            selected={service}
-            onSelect={selectService}
-            search={search}
-            onSearch={setSearch}
-          />
+        <motion.div
+          animate={{ opacity: busy && !still ? 0.6 : 1 }}
+          transition={{ duration: 0.15 }}
+          className="flex flex-col gap-5"
+        >
+          <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,390px)_minmax(0,1fr)]">
+            <Verdict
+              insights={metrics.insights}
+              selected={service}
+              onSelect={selectService}
+            />
+            <StatusWall
+              roster={metrics.roster}
+              selected={service}
+              onSelect={selectService}
+            />
+          </div>
 
-          <motion.div
-            animate={{ opacity: busy && !still ? 0.55 : 1 }}
-            transition={{ duration: 0.15 }}
-            className="flex min-w-0 flex-col gap-4"
-          >
-            <Attention insights={metrics.insights} onSelect={selectService} />
-            <Figures kpis={metrics.kpis} comparedTo={`vs previous ${days} days`} />
-            <TrendPanel series={metrics.series} insights={metrics.insights} expected={expected} />
+          <Figures kpis={metrics.kpis} comparedTo={`vs the ${days} days before`} />
+
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+            <TrendPanel
+              series={metrics.series}
+              insights={metrics.insights}
+              expected={expected}
+            />
             <Breakdown
               breakdown={metrics.breakdown}
               windowDays={metrics.window.days}
               selected={service}
               onSelect={selectService}
             />
-            <DataNotes quality={meta.quality} />
-          </motion.div>
-        </div>
+          </div>
 
-        <footer className="mt-6 text-[12px] text-faint">
-          {meta.services.length} services, {meta.dateRange.from} to {meta.dateRange.to}. Figures are
-          read from the file as supplied; nothing is imputed.
+          <DataNotes quality={meta.quality} />
+        </motion.div>
+
+        <footer className="text-[12px] text-faint">
+          {meta.services.length} services, {meta.dateRange.from} to {meta.dateRange.to}. Figures
+          are read from the file as supplied; nothing is imputed.
         </footer>
       </main>
     </TooltipProvider>

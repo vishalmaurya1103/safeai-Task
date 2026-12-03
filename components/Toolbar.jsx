@@ -1,6 +1,6 @@
 'use client';
 
-import { RotateCcw } from 'lucide-react';
+import { RevertMark } from './icons';
 import { Button } from './ui/button';
 import { Segmented } from './ui/segmented';
 import { addDays } from '@/lib/dates';
@@ -39,7 +39,7 @@ export default function Toolbar({ bounds, value, onChange, onReset, dirty }) {
           max={value.to}
           onChange={(from) => onChange({ ...value, from })}
         />
-        <span aria-hidden className="h-px w-2 bg-rule-strong" />
+        <span aria-hidden className="h-px w-2 bg-line-strong" />
         <DateField
           id="to"
           label="To"
@@ -52,7 +52,7 @@ export default function Toolbar({ bounds, value, onChange, onReset, dirty }) {
 
       {dirty ? (
         <Button variant="ghost" size="sm" onClick={onReset}>
-          <RotateCcw className="size-3.5" />
+          <RevertMark className="size-3.5" />
           Reset
         </Button>
       ) : null}
@@ -63,7 +63,7 @@ export default function Toolbar({ bounds, value, onChange, onReset, dirty }) {
 function DateField({ id, label, value, min, max, onChange }) {
   return (
     <div className="flex items-center gap-1.5">
-      <label htmlFor={id} className="text-[12px] text-muted">
+      <label htmlFor={id} className="text-[12.5px] text-muted">
         {label}
       </label>
       <input
@@ -74,7 +74,7 @@ function DateField({ id, label, value, min, max, onChange }) {
         min={min ?? undefined}
         max={max ?? undefined}
         onChange={(event) => event.target.value && onChange(event.target.value)}
-        className="h-8 rounded-md border border-rule bg-panel px-2 font-mono text-[12px] text-ink tnum transition-colors hover:border-rule-strong"
+        className="h-9 rounded-lg border border-line bg-surface px-2.5 font-mono text-[12px] text-ink tnum transition-colors hover:border-line-strong focus:border-accent"
       />
     </div>
   );

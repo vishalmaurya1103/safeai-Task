@@ -13,9 +13,10 @@ export function Tooltip({ children, label, side = 'top' }) {
         <RadixTooltip.Content
           side={side}
           sideOffset={6}
+          collisionPadding={8}
           className={cn(
-            'z-50 rounded-md border border-rule bg-panel px-2 py-1 text-[12px] text-ink shadow-sm',
-            'data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0',
+            'z-50 max-w-[260px] rounded-lg border border-line bg-surface px-2.5 py-1.5',
+            'text-[12px] leading-snug text-ink shadow-lg shadow-black/10',
           )}
         >
           {label}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { ThemeMark } from './icons';
 import { Button } from './ui/button';
 
 export default function ThemeToggle() {
@@ -29,7 +29,7 @@ export default function ThemeToggle() {
       onClick={flip}
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
     >
-      {theme === 'dark' ? <Moon className="size-4" /> : <Sun className="size-4" />}
+      <ThemeMark className="size-[18px]" dark={theme === 'dark'} />
     </Button>
   );
 }

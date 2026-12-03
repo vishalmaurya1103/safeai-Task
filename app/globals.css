@@ -3,105 +3,124 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens live on :root, so <body> and everything under it resolve them,
- * and the `.dark` class below swaps the whole set. Every text colour here meets
- * WCAG AA against both the panel and the sunk surface it can sit on.
+ * The page is an operations console, so dark is the first-class theme and light
+ * is the daylight version of it — both drawn from the same cool blue-grey, not
+ * one inverted into the other.
+ *
+ * Indigo is the accent precisely because it sits outside the traffic-light
+ * range: a control can never be mistaken for a health reading. Green, amber and
+ * red are reserved for health and are never used for anything else.
  */
 :root {
   color-scheme: light;
 
-  --paper: #f5f6f7;
-  --panel: #ffffff;
-  --panel-sunk: #f0f2f4;
-  --ink: #101418;
-  --ink-muted: #646c78;
-  --ink-faint: #696f7c;
-  --rule: #e2e6ea;
-  --rule-strong: #cfd5dc;
+  --canvas: #eef1f6;
+  --surface: #ffffff;
+  --raised: #f5f7fb;
+  --line: #dde3ec;
+  --line-strong: #c6cfdd;
 
-  --accent: #2d3da8;
-  --accent-ink: #1d2a7d;
-  --accent-wash: #eceefb;
+  --ink: #0e1420;
+  --muted: #5b6678;
+  --faint: #78839a;
 
-  --ok: #17774b;
-  --ok-wash: #e6f3ec;
+  --accent: #3d4cd8;
+  --accent-soft: #e9ebfb;
+
+  --good: #0c7d4a;
   --warn: #9a5b06;
+  --crit: #c0271f;
+  --good-wash: #e3f3ea;
   --warn-wash: #fbf0dd;
-  --crit: #b3261e;
-  --crit-wash: #fbeae8;
+  --crit-wash: #fbe9e7;
 
-  --plot: #2a3038;
-  --plot-wash: #e8eaed;
-  --grid: #edf0f2;
+  --plot: #3d4cd8;
+  --plot-glow: rgba(61, 76, 216, 0.22);
+  --grid: #e8ecf3;
+
+  /*
+   * Error rate, as one hue. The low steps give up their chroma and sit down
+   * near the surface, so a healthy wall reads quiet and only a genuinely raised
+   * day takes colour. Even lightness steps (~0.11 OKLab L apart) in both
+   * themes; the cut points behind them are in `lib/health.js`.
+   */
+  --heat-0: #edf0f5;
+  --heat-1: #f7dfd4;
+  --heat-2: #efb49b;
+  --heat-3: #de8463;
+  --heat-4: #c65a3e;
+  --heat-5: #a13424;
 }
 
 .dark {
   color-scheme: dark;
 
-  --paper: #0e1013;
-  --panel: #16191d;
-  --panel-sunk: #1d2126;
-  --ink: #e9ecef;
-  --ink-muted: #a8b1bd;
-  --ink-faint: #949db0;
-  --rule: #262b31;
-  --rule-strong: #353c44;
+  --canvas: #0a0d14;
+  --surface: #121722;
+  --raised: #1a2131;
+  --line: #232c3d;
+  --line-strong: #37425a;
 
-  --accent: #8d9bff;
-  --accent-ink: #aeb8ff;
-  --accent-wash: #1c2140;
+  --ink: #e6ebf2;
+  --muted: #93a0b4;
+  --faint: #68748a;
 
-  --ok: #4cc08a;
-  --ok-wash: #11261d;
-  --warn: #e0a046;
-  --warn-wash: #2b2113;
-  --crit: #f0756a;
-  --crit-wash: #2d1715;
+  --accent: #8c96ff;
+  --accent-soft: #1b2142;
 
-  --plot: #c2c9d2;
-  --plot-wash: #22272d;
-  --grid: #21262c;
+  --good: #35d193;
+  --warn: #ffb64d;
+  --crit: #ff6b6b;
+  --good-wash: #10281f;
+  --warn-wash: #2c2113;
+  --crit-wash: #2e1718;
+
+  --plot: #8c96ff;
+  --plot-glow: rgba(140, 150, 255, 0.3);
+  --grid: #1c2432;
+
+  --heat-0: #1a202c;
+  --heat-1: #3a2e31;
+  --heat-2: #6b3a30;
+  --heat-3: #a4472f;
+  --heat-4: #dc5c33;
+  --heat-5: #ff8358;
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-panel: var(--panel);
-  --color-sunk: var(--panel-sunk);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
   --color-ink: var(--ink);
-  --color-muted: var(--ink-muted);
-  --color-faint: var(--ink-faint);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
 
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
-  --color-accent-wash: var(--accent-wash);
+  --color-accent-soft: var(--accent-soft);
 
-  --color-ok: var(--ok);
-  --color-ok-wash: var(--ok-wash);
+  --color-good: var(--good);
   --color-warn: var(--warn);
-  --color-warn-wash: var(--warn-wash);
   --color-crit: var(--crit);
+  --color-good-wash: var(--good-wash);
+  --color-warn-wash: var(--warn-wash);
   --color-crit-wash: var(--crit-wash);
 
   --color-plot: var(--plot);
-  --color-plot-wash: var(--plot-wash);
 
-  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, 'SF Mono', monospace;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', monospace;
 }
 
 @layer base {
-  * {
-    border-color: var(--rule);
-  }
-
   html {
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background: var(--paper);
+    background: var(--canvas);
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 14px;
@@ -110,21 +129,32 @@
   }
 
   ::selection {
-    background: var(--accent-wash);
-    color: var(--accent-ink);
+    background: var(--accent-soft);
+    color: var(--ink);
   }
 
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
-    border-radius: 3px;
+    border-radius: 4px;
   }
 }
 
 @layer utilities {
   .tnum {
     font-variant-numeric: tabular-nums;
-    font-feature-settings: 'tnum' 1;
+  }
+
+  /* The display width the figures are set at: wide, like a scoreboard. */
+  .figure {
+    font-variation-settings: 'wdth' 112;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .surface {
+    background: var(--surface);
+    border: 1px solid var(--line);
   }
 }
 

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildMetrics, buildRoster, defaultWindow } from '../lib/metrics.js';
+import { heatStep } from '../lib/health.js';
 
 function row(date, service, overrides = {}) {
   return {
@@ -52,7 +53,7 @@ test('the roster lists every service in the window, not just the filtered one', 
   assert.equal(metrics.breakdown.length, 1, 'the breakdown still follows the filter');
 });
 
-test('a roster entry carries one spark reading per day in the window, gaps included', () => {
+test('a roster entry carries one cell per day in the window, gaps included', () => {
   const rows = [
     ...days(6).map((date) => row(date, 'auth-api')),
     ...days(6).filter((date) => date !== '2026-10-03').map((date) => row(date, 'search')),
@@ -60,8 +61,13 @@ test('a roster entry carries one spark reading per day in the window, gaps inclu
 
   const [, search] = buildRoster(rows).sort((a, b) => a.service.localeCompare(b.service));
 
-  assert.equal(search.spark.length, 6);
-  assert.equal(search.spark[2], null, 'the missing day is a hole, not a zero');
+  assert.equal(search.cells.length, 6);
+  assert.deepEqual(
+    search.cells[2],
+    { date: '2026-10-03', requests: null, errorRate: null },
+    'the missing day is a hole, not a zero',
+  );
+  assert.equal(search.cells[0].errorRate, 1, 'a reported day carries its own rate');
   assert.equal(search.days, 5);
   assert.equal(search.expected, 6);
 });
@@ -91,4 +97,16 @@ test('traffic is reported without a good direction attached to it', () => {
 
   // A quiet week is not a win and not a fault, so the page does not colour it.
   assert.equal(kpis.find((kpi) => kpi.key === 'requests').lowerIsBetter, null);
+});
+
+test('the heat scale is fixed, so a colour means the same from one day to the next', () => {
+  // Relative scaling would make "worst on screen" the darkest cell even when
+  // every service is healthy, and quietly redefine bad as the filter changed.
+  assert.equal(heatStep(0.1), 0);
+  assert.equal(heatStep(0.4), 1);
+  assert.equal(heatStep(0.9), 2);
+  assert.equal(heatStep(1.5), 3);
+  assert.equal(heatStep(4), 4);
+  assert.equal(heatStep(12), 5);
+  assert.equal(heatStep(null), null, 'a day with no record has no colour');
 });

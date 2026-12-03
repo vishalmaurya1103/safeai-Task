@@ -12,15 +12,21 @@ import { NextResponse } from 'next/server';
  * animates through inline style attributes, so the alternative is no animation.
  * An injected style cannot execute, which is why this is the one left open.
  *
+ * `'unsafe-eval'` is added in development and only there: React uses `eval` to
+ * rebuild server stack traces in the browser, so without it `next dev` opens on
+ * a CSP error instead of the page. Neither React nor Next uses `eval` in a
+ * production build, so the shipped policy does not carry it.
+ *
  * Named `proxy` rather than `middleware`: Next.js renamed the convention, and
  * the old filename now builds with a deprecation warning.
  */
 export function proxy(request) {
   const nonce = crypto.randomUUID().replaceAll('-', '');
+  const development = process.env.NODE_ENV === 'development';
 
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",
